@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "Iniciar Sesión";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - IndumentariaBD_MVC</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-light">
+    <div class="container">
+        <main role="main" class="pb-3">
+
+            <div class="row justify-content-center" style="margin-top: 80px;">
+                <div class="col-md-5 col-lg-4">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <section>
+                                <form asp-controller="Seguridad" asp-action="Login" method="post">
+                                    <h2 class="text-center mb-2">Inicio de Sesión</h2>
+                                    <h5 class="text-center text-muted mb-4">IndumentariaBD_MVC</h5>
+
+                                    @* 1. Mensajes de ÉXITO (ej: venimos del Registro) *@
+                                    @if (TempData["Mensaje"] != null)
+                                    {
+                                        <div class="alert alert-success text-center">@TempData["Mensaje"]</div>
+                                    }
+
+                                    @* 2. Mensajes de ERROR (ej: clave incorrecta) *@
+                                    @if (ViewBag.ErrorMessage != null)
+                                    {
+                                        <div class="alert alert-danger text-center">@ViewBag.ErrorMessage</div>
+                                    }
+
+                                    <div class="form-floating mb-3">
+                                        <input name="NombreUsuario" class="form-control" id="NombreUsuario" placeholder="Usuario" autocomplete="username" required />
+                                        <label for="NombreUsuario">Usuario</label>
+                                    </div>
+
+                                    <div class="form-floating mb-3">
+                                        <input type="password" name="Clave" class="form-control" id="Clave" placeholder="Contraseña" autocomplete="current-password" required />
+                                        <label for="Clave">Contraseña</label>
+                                    </div>
+
+                                    <div class="d-grid mb-4">
+                                        <button type="submit" class="btn btn-primary btn-lg">Ingresar</button>
+                                    </div>
+
+                                    <hr />
+
+                                    <div class="text-center">
+                                        <p class="mb-2">
+                                            <a asp-controller="Seguridad" asp-action="OlvideContrasena" class="text-decoration-none">
+                                                ¿Olvidaste tu contraseña?
+                                            </a>
+                                        </p>
+                                        <p class="mb-0">
+                                            <a asp-controller="Seguridad" asp-action="Registrar" class="text-decoration-none fw-bold">
+                                                ¿No tenés cuenta? Registrate aquí.
+                                            </a>
+                                        </p>
+                                    </div>
+                                </form>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

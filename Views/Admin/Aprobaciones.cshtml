@@ -1,0 +1,114 @@
+﻿@model IEnumerable<IndumentariaBD_MVC.Models.Usuario>
+
+@{
+    ViewData["Title"] = "Gestión de Usuarios";
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary mb-4">🛡️ Panel de Gestión de Usuarios</h2>
+
+    @* Mensajes de feedback (Éxito o Error) *@
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Email</th>
+                        <th>Rol Actual</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@item.NombreUsuario</td>
+                            <td>@item.Email</td>
+                            <td>
+                                <span class="badge bg-secondary">@item.Rol</span>
+                            </td>
+                            <td class="text-center">
+                                @if (item.Activo)
+                                {
+                                    <span class="badge bg-success">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Pendiente / Inactivo</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-2">
+
+                                    @if (!item.Activo || item.Rol == "Pendiente")
+                                    {
+                                        // --- BOTÓN APROBAR ---
+                                        <form asp-action="Aprobar" method="post" class="d-flex gap-2">
+                                            <input type="hidden" name="id" value="@item.IdUsuario" />
+
+                                            <select name="rolAsignado" class="form-select form-select-sm" style="width: 110px;">
+                                                <option value="Vendedor">Vendedor</option>
+                                                <option value="Admin">Admin</option>
+                                            </select>
+
+                                            <button type="submit" class="btn btn-success btn-sm" title="Aprobar y Activar">
+                                                ✔ Aprobar
+                                            </button>
+                                        </form>
+
+                                        // --- BOTÓN RECHAZAR ---
+                                        <form asp-action="Rechazar" method="post" onsubmit="return confirm('¿Estás seguro de eliminar este usuario?');">
+                                            <input type="hidden" name="id" value="@item.IdUsuario" />
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Eliminar Solicitud">
+                                                ❌
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        // --- BOTÓN BLOQUEAR ---
+                                        if (User.Identity.Name != item.NombreUsuario)
+                                        {
+                                            <form asp-action="Desactivar" method="post">
+                                                <input type="hidden" name="id" value="@item.IdUsuario" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                    Bloquear Acceso
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">(Tu usuario)</span>
+                                        }
+                                    }
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">← Volver al Dashboard</a>
+    </div>
+</div>

@@ -1,0 +1,30 @@
+﻿@model IEnumerable<IndumentariaBD_MVC.Models.DetalleVentaViewModel>
+
+<div class="alert alert-info">
+    <strong>Viendo detalle de:</strong> @ViewBag.NombreSucursalSeleccionada
+    <a asp-controller="Dashboard" asp-action="Index" class="float-end btn btn-sm btn-danger">Cerrar Detalle ✖</a>
+</div>
+
+<table class="table table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>Vendedor</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Unidades</th>
+            <th>Total Vendido</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Vendedor</td>
+                <td>@item.Producto</td>
+                <td>@item.Categoria</td>
+                <td>@item.CantidadVendida</td>
+                <td>@item.TotalVendido.ToString("C2")</td>
+            </tr>
+        }
+    </tbody>
+</table>

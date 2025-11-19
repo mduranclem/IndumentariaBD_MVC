@@ -1,0 +1,72 @@
+﻿@* Recibimos una LISTA de tu ViewModel. 
+    Esto equivale al DataSource del GridView antiguo.
+*@
+@model IEnumerable<IndumentariaBD_MVC.Models.VentasPorSucursalViewModel>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Sucursal</th>
+                <th>Ventas Totales</th>
+                <th>Prendas Vendidas</th>
+                <th>Desempeño</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    @* --- LÓGICA DE SEMÁFORO (RAZOR) --- *@
+                    string claseColor = "";
+                    string textoEstado = "";
+
+                    if (item.UnidadesVendidas > 20)
+                    {
+                        claseColor = "bg-success text-white"; // Verde bootstrap
+                        textoEstado = "BUENO";
+                    }
+                    else if (item.UnidadesVendidas >= 10)
+                    {
+                        claseColor = "bg-warning text-dark"; // Amarillo bootstrap
+                        textoEstado = "REGULAR";
+                    }
+                    else
+                    {
+                        claseColor = "bg-danger text-white"; // Rojo bootstrap
+                        textoEstado = "MALO";
+                    }
+
+                    <tr>
+                        <td>@item.SucursalNombre</td>
+                        <td>@item.VentasTotales.ToString("C0")</td>
+                        <td>@item.UnidadesVendidas</td>
+
+                        @* Aplicamos el color calculado *@
+                        <td class="@claseColor text-center fw-bold">
+                            @textoEstado
+                        </td>
+
+                        <td>
+                            @* Botón de Drill Down Nivel 3: Recarga la página enviando el idSucursal *@
+                            <a asp-controller="Dashboard"
+                               asp-action="Index"
+                               asp-route-idSucursal="@item.IdSucursal"
+                               class="btn btn-sm btn-primary">
+                                Ver Detalle
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center">No hay datos de ventas para mostrar.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

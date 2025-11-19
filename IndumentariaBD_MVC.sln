@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36623.8
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IndumentariaBD_MVC", "IndumentariaBD_MVC.csproj", "{9F18A246-22B4-4FE5-BAD1-7315E6625521}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9F18A246-22B4-4FE5-BAD1-7315E6625521}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F18A246-22B4-4FE5-BAD1-7315E6625521}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F18A246-22B4-4FE5-BAD1-7315E6625521}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F18A246-22B4-4FE5-BAD1-7315E6625521}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {AB1A06B7-A661-4910-B684-6A87F3440695}
+	EndGlobalSection
+EndGlobal

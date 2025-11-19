@@ -1,0 +1,138 @@
+﻿@{
+    ViewData["Title"] = "Panel de Indicadores de Ventas";
+}
+
+<div class="container-fluid" style="padding: 20px;">
+
+    <h2>@ViewData["Title"]</h2>
+
+    @* --- Sección de Bienvenida y Botones --- *@
+    <p class="mb-3">
+        Bienvenido/a, @User.Identity.Name
+        (@ViewBag.PeriodoActual)
+    </p>
+
+    <div class="d-flex gap-3 mb-4">
+        <a asp-controller="Ventas" asp-action="CargarVenta" class="btn btn-primary">Cargar Nueva Venta</a>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Admin" asp-action="Aprobaciones" class="btn btn-info">🛠 PANEL DE GESTIÓN</a>
+        }
+    </div>
+
+    @* --- Filtro de Período --- *@
+    <div class="btn-group mb-4" role="group">
+        @{
+            Func<string, string> Activo = (periodo) => (string)ViewBag.PeriodoSeleccionado == periodo ? "btn-dark" : "btn-outline-dark";
+        }
+        <a asp-action="Index" asp-route-periodo="diario" class="btn @Activo("diario")">Diario</a>
+        <a asp-action="Index" asp-route-periodo="mensual" class="btn @Activo("mensual")">Mensual</a>
+        <a asp-action="Index" asp-route-periodo="anual" class="btn @Activo("anual")">Anual</a>
+    </div>
+    <hr />
+
+    @* --- SECCIÓN 1: KPIS SUPERIORES (NIVEL 1) --- *@
+    <div class="row text-center mb-5">
+        <div class="col-md-3"><div class="card p-3"><b>Ventas Totales</b><h1>@ViewBag.VentasTotales</h1></div></div>
+        <div class="col-md-3"><div class="card p-3"><b>Prendas Vendidas</b><h1>@ViewBag.UnidadesVendidas</h1></div></div>
+        <div class="col-md-3"><div class="card p-3"><b>Precio Promedio Unitario</b><h1>@ViewBag.TicketPromedio</h1></div></div>
+        <div class="col-md-3"><div class="card p-3"><b>Margen de Ganancia</b><h1>@ViewBag.MargenGanancia</h1></div></div>
+    </div>
+
+    @* --- SECCIÓN 2: VISUALIZACIONES (NIVEL 2 Y GRÁFICOS) --- *@
+    <div class="row">
+
+        @* Columna Izquierda: Tabla y Semaforización (Sin Detalle) *@
+        <div class="col-md-6">
+            <h3>Ventas por Sucursal (Desempeño)</h3>
+
+            @if (ViewBag.VentasPorSucursal != null)
+            {
+                <table class="table table-hover table-bordered mt-3">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sucursal</th>
+                            <th class="text-end">Ventas ($)</th>
+                            <th class="text-center">Unid.</th>
+                            <th class="text-center">Estado</th>
+                            @* Columna Acción ELIMINADA *@
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in (List<IndumentariaBD_MVC.Models.VentasPorSucursalViewModel>)ViewBag.VentasPorSucursal)
+                        {
+                            // Lógica de Semaforización UNIFICADA
+
+                            // 1. Cálculo de Umbrales
+                            int dias = ViewBag.DiasCalculados != null ? (int)ViewBag.DiasCalculados : 1;
+
+                            const int UMBRAL_VERDE_DIARIO = 20;
+                            const int UMBRAL_AMARILLO_DIARIO = 10;
+
+                            int UMBRAL_VERDE = UMBRAL_VERDE_DIARIO * dias;
+                            int UMBRAL_AMARILLO = UMBRAL_AMARILLO_DIARIO * dias;
+
+                            string claseColor = "bg-danger"; // Rojo
+
+                            if (item.UnidadesVendidas >= UMBRAL_VERDE) { claseColor = "bg-success"; }      // Verde
+                            else if (item.UnidadesVendidas >= UMBRAL_AMARILLO) { claseColor = "bg-warning"; } // Amarillo
+
+                            // 2. Renderizado de Fila
+                            <tr>
+                                <td>@item.SucursalNombre</td>
+                                <td class="text-end">@item.VentasTotales.ToString("C0")</td>
+                                <td class="text-center">@item.UnidadesVendidas</td>
+                                <td class="text-center">
+                                    <span class="badge @claseColor rounded-pill" style="width: 30px; height: 20px;">&nbsp;</span>
+                                </td>
+                                @* Botón Ver Detalle ELIMINADO *@
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-warning">No hay datos de sucursales disponibles.</div>
+            }
+        </div>
+
+        @* Columna Derecha: Gráfico Circular (Chart.js) *@
+        <div class="col-md-6">
+            <h3>Distribución de Prendas Vendidas</h3>
+            <div style="height: 300px; border: 1px solid #ccc; background-color: #fff; padding: 10px;">
+                <canvas id="graficoDistribucion"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    @* SECCIÓN DE DETALLE NIVEL 3 ELIMINADA POR COMPLETO *@
+
+    <hr class="mt-5" />
+</div>
+
+@* --- SECCIÓN DE SCRIPTS --- *@
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        var datosDistribucion = @Html.Raw(Json.Serialize(ViewBag.DistribucionPrendas));
+
+        if (datosDistribucion && datosDistribucion.length > 0) {
+            var ctxPie = document.getElementById('graficoDistribucion').getContext('2d');
+            new Chart(ctxPie, {
+                type: 'pie',
+                data: {
+                    labels: datosDistribucion.map(d => d.nombreCategoria),
+                    datasets: [{
+                        data: datosDistribucion.map(d => d.unidadesVendidas),
+                        backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8']
+                    }]
+                },
+                options: { maintainAspectRatio: false }
+            });
+        }
+    </script>
+}

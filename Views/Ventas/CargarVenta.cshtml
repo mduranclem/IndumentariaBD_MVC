@@ -1,0 +1,75 @@
+﻿@{
+    ViewData["Title"] = "Cargar Nueva Venta";
+}
+
+<div class="container mt-4">
+    <h2>@ViewData["Title"]</h2>
+    <p class="text-muted">Registra una nueva transacción en el sistema.</p>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8">
+
+            @* Muestra errores de validación si los hay *@
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+                </div>
+            }
+
+            <form asp-action="CargarVenta" method="post">
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">Datos de la Transacción</div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Sucursal</label>
+                                <select name="IdSucursal" class="form-select" asp-items="ViewBag.Sucursales" required>
+                                    <option value="">-- Seleccionar --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Vendedor</label>
+                                <select name="IdVendedor" class="form-select" asp-items="ViewBag.Vendedores" required>
+                                    <option value="">-- Seleccionar --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Cliente</label>
+                                <select name="IdCliente" class="form-select" asp-items="ViewBag.Clientes" required>
+                                    <option value="">-- Seleccionar --</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">Detalle del Producto</div>
+                    <div class="card-body">
+                        <div class="row align-items-end">
+                            <div class="col-md-8">
+                                <label class="form-label">Producto</label>
+                                <select name="IdProducto" class="form-select" asp-items="ViewBag.Productos" required>
+                                    <option value="">-- Seleccionar Producto --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Cantidad</label>
+                                <input name="Cantidad" type="number" class="form-control" value="1" min="1" required />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">Confirmar Venta</button>
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
