@@ -71,6 +71,6 @@ app.UseAuthorization(); // ¿Qué puedes hacer? (Verifica el rol)
 // 3. Mapeo del controlador predeterminado
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Seguridad}/{action=Login}/{id?}");
 
 app.Run();
